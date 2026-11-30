@@ -1,46 +1,61 @@
 import { HASHRATE_POLICY, hashrateValue, type HashrateResponse } from '../../shared/hashrate'
+import { historyData, type HistoryData, type MiningResponse } from '../../shared/mining'
+import { marketObject } from '../../shared/market-validation'
 import { fetchProviderJson } from './provider-json'
 import { UpstreamError } from './upstream'
 
 export const HASHRATE_URL = 'https://mempool.space/api/v1/mining/hashrate/1m'
-export function fetchHashrate(fetcher: typeof fetch = fetch): Promise<HashrateResponse> {
-  return fetchProviderJson(
-    HASHRATE_URL,
-    { Accept: 'application/json' },
-    (value) => {
-      if (!value || typeof value !== 'object' || Array.isArray(value))
-        throw new Error('Invalid response')
-      const raw = value as Record<string, unknown>
-      return {
-        data: {
-          hashesPerSecond: hashrateValue(raw.currentHashrate),
-          estimationBlocks: 1008 as const,
-          unit: 'H/s' as const,
-        },
-        source: 'mempool.space' as const,
-        updatedAt: new Date().toISOString(),
-      }
+function currentHashrate(value: unknown, updatedAt: string): HashrateResponse {
+  return {
+    data: {
+      hashesPerSecond: hashrateValue(marketObject(value).currentHashrate),
+      estimationBlocks: 1008,
+      unit: 'H/s',
     },
-    HASHRATE_POLICY.rawBytes,
-    HASHRATE_POLICY.responseBytes,
-    fetcher,
-  )
+    source: 'mempool.space',
+    updatedAt,
+  }
 }
-
-// One bounded public value/promise per isolate. Never caches credentials or failure bodies.
-export function createHashrateService() {
-  let cached: HashrateResponse | undefined
-  let pending: Promise<HashrateResponse> | undefined
+type Month = { current?: HashrateResponse; history?: MiningResponse<HistoryData> }
+// Project independently so one missing/invalid field cannot poison the other resource.
+// Only a successful projection is reusable. Never retain the raw provider payload.
+export function createMonthSource(fetcher?: typeof fetch) {
+  let saved: Month = {}
+  let pending: Promise<Month> | undefined
   let retryAt = 0
-  return () => {
-    if (retryAt > Date.now()) return Promise.reject(new UpstreamError('rate_limit', 429))
-    if (cached && Date.now() - Date.parse(cached.updatedAt) < HASHRATE_POLICY.ttlMs)
-      return Promise.resolve(cached)
-    if (pending) return pending
-    pending = fetchHashrate()
-      .then((data) => {
-        cached = data
-        return data
+  return async function load<K extends keyof Month>(part: K): Promise<NonNullable<Month[K]>> {
+    const hit = saved[part]
+    if (hit && Date.now() - Date.parse(hit.updatedAt) < HASHRATE_POLICY.ttlMs) return hit
+    if (Date.now() < retryAt) throw new UpstreamError('rate_limit', 429)
+    pending ??= fetchProviderJson(
+      HASHRATE_URL,
+      { Accept: 'application/json' },
+      (raw) => {
+        const updatedAt = new Date().toISOString()
+        const month: Month = {}
+        try {
+          month.current = currentHashrate(raw, updatedAt)
+        } catch {
+          /* independent projection */
+        }
+        try {
+          month.history = {
+            data: historyData(raw, '1m', Date.parse(updatedAt)),
+            updatedAt,
+            source: 'mempool.space',
+          }
+        } catch {
+          /* independent projection */
+        }
+        return month
+      },
+      HASHRATE_POLICY.rawBytes,
+      HASHRATE_POLICY.rawBytes,
+      fetcher,
+    )
+      .then((month) => {
+        saved = { ...saved, ...month }
+        return month
       })
       .catch((error: unknown) => {
         if (error instanceof UpstreamError && error.category === 'rate_limit')
@@ -50,6 +65,12 @@ export function createHashrateService() {
       .finally(() => {
         pending = undefined
       })
-    return pending
+    const result = (await pending)[part]
+    if (!result) throw new UpstreamError('invalid_data', 200)
+    return result
   }
+}
+export const sharedMonth = createMonthSource()
+export function fetchHashrate(fetcher: typeof fetch = fetch) {
+  return createMonthSource(fetcher)('current')
 }

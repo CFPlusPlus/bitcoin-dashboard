@@ -4,6 +4,8 @@ import { block, difficulty } from '../src/test/bitcoin-fixtures'
 import { marketSnapshot } from '../src/test/market-fixtures'
 import { marketHistory } from '../src/test/market-history-fixtures'
 import { historyDays, marketCurrency } from '../shared/market-validation'
+import { isHistoryPeriod, isPoolPeriod } from '../shared/mining'
+import { historyFixture, poolFixture } from '../src/test/mining-analysis-fixtures'
 import { dominance, fearGreed } from '../src/test/market-indicator-fixtures'
 import { hashrateFixture, krakenAck, krakenTicker } from '../src/test/kraken-fixtures'
 
@@ -72,6 +74,19 @@ export const test = base.extend<{ browserDiagnostics: void; apiStatus: number }>
           errors.push(`Unexpected external request: ${url.origin}${url.pathname}`)
           await route.abort()
         } else if (url.pathname.startsWith('/api/')) {
+          const period = url.searchParams.get('period')
+          if (url.pathname === '/api/mining/history' && isHistoryPeriod(period)) {
+            await route.fulfill({
+              json: historyFixture(period, await page.evaluate(() => Date.now())),
+            })
+            return
+          }
+          if (url.pathname === '/api/mining/pools' && isPoolPeriod(period)) {
+            await route.fulfill({
+              json: poolFixture(period, await page.evaluate(() => Date.now())),
+            })
+            return
+          }
           if (url.pathname === '/api/mining/hashrate') {
             await route.fulfill({ json: hashrateFixture(await page.evaluate(() => Date.now())) })
             return

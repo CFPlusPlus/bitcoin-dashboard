@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { Card, CardTitle } from '@/components/ui/card'
 import { ResourceBadge, ResourceStatus } from '@/components/blockchain/resource-status'
 import { HashrateCard } from '@/components/overview/network'
-import { PlaceholderCard } from '@/components/dashboard'
 import { formatNumber as n, useBitcoin } from '@/lib/bitcoin'
 import { useMarketClock } from '@/lib/market'
 import {
@@ -149,16 +148,6 @@ export function MiningFundamentals() {
       </section>
 
       <div className="dashboard-grid mining-analysis">
-        <PlaceholderCard
-          className="col-span-12 lg:col-span-8"
-          title="Hashrate & Difficulty"
-          description="Geplant für Phase 2.13: historische Entwicklung der Rechenleistung und Mining-Schwierigkeit."
-        />
-        <PlaceholderCard
-          className="col-span-12 lg:col-span-4"
-          title="Mining-Pools"
-          description="Geplant für Phase 2.13: Verteilung der gefundenen Blöcke auf Mining-Pools."
-        />
         <Card
           className="mining-analysis-card col-span-12 lg:col-span-6"
           aria-labelledby="halving-title"

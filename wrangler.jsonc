@@ -9,6 +9,8 @@
     "MARKET_DOMINANCE_ENABLED": "true",
     "MARKET_FEAR_GREED_ENABLED": "true",
     "MINING_HASHRATE_ENABLED": "false",
+    "MINING_HISTORY_ENABLED": "false",
+    "MINING_POOLS_ENABLED": "false",
   },
   // Release each deployed environment separately after manual approval.
   // Pages vars are not inherited: retain every existing market flag here.
@@ -20,6 +22,8 @@
         "MARKET_DOMINANCE_ENABLED": "true",
         "MARKET_FEAR_GREED_ENABLED": "true",
         "MINING_HASHRATE_ENABLED": "true",
+        "MINING_HISTORY_ENABLED": "false",
+        "MINING_POOLS_ENABLED": "false",
       },
     },
     "production": {
@@ -29,6 +33,8 @@
         "MARKET_DOMINANCE_ENABLED": "true",
         "MARKET_FEAR_GREED_ENABLED": "true",
         "MINING_HASHRATE_ENABLED": "true",
+        "MINING_HISTORY_ENABLED": "false",
+        "MINING_POOLS_ENABLED": "false",
       },
     },
   },

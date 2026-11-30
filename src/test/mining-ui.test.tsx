@@ -96,7 +96,7 @@ describe('mining fundamentals integration', () => {
     expect(supply.getByText('0,826 % p. a.')).toBeInTheDocument()
     expect(supply.getByText(/50 nicht ausgebbarer Genesis-BTC/)).toBeInTheDocument()
     expect(supply.getByText(/52.560 zukünftige Blöcke/)).toBeInTheDocument()
-    expect(screen.getAllByText('Platzhalter · Noch nicht verbunden')).toHaveLength(2)
+    expect(screen.queryByText('Platzhalter · Noch nicht verbunden')).not.toBeInTheDocument()
     expect(fetcher.mock.calls.map(([path]) => path).sort()).toEqual([
       '/api/bitcoin/blocks',
       '/api/mining/hashrate',

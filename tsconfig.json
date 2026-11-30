@@ -20,6 +20,7 @@
     "src/test/market-functions.test.ts",
     "src/test/market-history-functions.test.ts",
     "src/test/market-indicator-functions.test.ts",
-    "src/test/hashrate-functions.test.ts"
+    "src/test/hashrate-functions.test.ts",
+    "src/test/mining-analysis-functions.test.ts"
   ]
 }
