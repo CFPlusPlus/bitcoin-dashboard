@@ -37,7 +37,7 @@ afterEach(() => {
 })
 
 describe('difficulty states and keyboard interaction', () => {
-  it('loads without synthetic forecast, date or epoch values', () => {
+  it('loads without synthetic forecast, date or epoch values', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(() => new Promise(() => {})),
@@ -51,7 +51,10 @@ describe('difficulty states and keyboard interaction', () => {
     expect(document.querySelectorAll('.mining-kpi .mining-value-number')).toHaveLength(4)
     for (const value of document.querySelectorAll('.mining-kpi .mining-value-number'))
       expect(value).toHaveTextContent('—')
-    expect(screen.getAllByText('Platzhalter · Noch nicht verbunden')).toHaveLength(2)
+    for (const name of ['Hashrate & Difficulty', 'Mining-Pools'])
+      expect(
+        within(await screen.findByRole('region', { name })).getByRole('status'),
+      ).toHaveTextContent('geladen')
     expect(document.querySelector('time')).toBeNull()
   })
   it.each([-3.7, 0, 3.7])('displays signed %s with neutral data color', async (change) => {

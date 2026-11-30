@@ -100,13 +100,17 @@ for (const theme of ['dark', 'light'] as const) {
           transitions: getComputedStyle(el).transitionDuration,
         })),
       ).toMatchObject({ transitions: '0s' })
-      await expect(page.getByText('Platzhalter · Noch nicht verbunden')).toHaveCount(2)
+      await expect(page.getByText('Platzhalter · Noch nicht verbunden')).toHaveCount(0)
+      for (const name of ['Hashrate & Difficulty', 'Mining-Pools'])
+        await expect(page.getByRole('region', { name }).getByRole('status')).toContainText(
+          'Daten verfügbar',
+        )
       expect(state.blockCalls).toBe(1)
       expect(state.hashCalls).toBe(1)
       await caption(page)
       if ([390, 1440].includes(width))
         await page.screenshot({
-          path: `docs/screenshots/phase-2.12/mining-${width}-${theme}-fixture.png`,
+          path: `test-results/mining-fundamentals/mining-${width}-${theme}-fixture.png`,
           fullPage: true,
         })
       for (const size of ['100%', '200%']) {
@@ -149,7 +153,7 @@ for (const theme of ['dark', 'light'] as const) {
         }
         if (width === 320 && size === '200%')
           await page.screenshot({
-            path: `docs/screenshots/phase-2.12/mining-320-text-200-${theme}-fixture.png`,
+            path: `test-results/mining-fundamentals/mining-320-text-200-${theme}-fixture.png`,
             fullPage: true,
           })
       }
@@ -193,7 +197,7 @@ for (const theme of ['dark', 'light'] as const) {
       }
       await caption(page, mode)
       await page.screenshot({
-        path: `docs/screenshots/phase-2.12/mining-${mode}-${theme}-fixture.png`,
+        path: `test-results/mining-fundamentals/mining-${mode}-${theme}-fixture.png`,
         fullPage: true,
       })
     })
@@ -262,7 +266,7 @@ test('mining offline retains data, warns with age and reconnects using shared po
   expect(state.blockCalls).toBe(1)
   await caption(page, 'Offline mit letztem Datenstand')
   await page.screenshot({
-    path: 'docs/screenshots/phase-2.12/mining-offline-dark-fixture.png',
+    path: 'test-results/mining-fundamentals/mining-offline-dark-fixture.png',
     fullPage: true,
   })
   await context.setOffline(false)
