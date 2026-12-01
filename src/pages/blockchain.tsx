@@ -1,3 +1,4 @@
+import { ActivityMetrics, ActivityHistory } from '@/components/blockchain/activity'
 import { PageHeading } from '@/components/dashboard'
 import { MempoolAnalysis } from '@/components/blockchain/mempool-analysis'
 import { NetworkStatus } from '@/components/blockchain/network-status'
@@ -23,11 +24,13 @@ export default function Blockchain() {
         <div className="analysis-stage">
           <MempoolAnalysis query={mempool} />
           <NetworkStatus height={height} blocks={blocks} />
+          <ActivityMetrics />
         </div>
         <div className="analysis-lower">
           <FeeRecommendations query={fees} />
           <RecentBlocks query={blocks} />
         </div>
+        <ActivityHistory />
         <section className="analysis-method" aria-labelledby="method-title">
           <h2 id="method-title" className="section-title">
             Datenherkunft & Methodik
@@ -35,13 +38,19 @@ export default function Blockchain() {
           <p>
             Quelle: mempool.space über die gleichnamigen Dashboard-Ressourcen. Jeder Bereich zeigt
             seinen eigenen erfolgreichen Abruf. Die Ressourcen bilden keinen synchronen Snapshot;
-            automatische Abrufversuche erfolgen bei sichtbarer Seite etwa jede Minute.
+            Blöcke, Mempool und Gebühren werden bei sichtbarer Seite etwa jede Minute abgefragt. Für
+            Aktivitätsmetriken gilt ein Intervall von zehn Minuten, für den Verlauf eine Stunde.
           </p>
           <p>
             Histogramm: Untergrenzen inklusive, Obergrenzen exklusive. Gleich breite Kategorien mit
             unterschiedlich großen Gebührenintervallen; die Höhe zeigt Volumen, keine Dichte und
             keine Zeitreihe. 1 MvB = 1.000.000 vB. Blockgröße (MB) und Blockgewicht (MWU) bezeichnen
             verschiedene Größen.
+          </p>
+          <p>
+            Die Aktivitätsdaten enthalten Coinbase-Transaktionen. Eine bestätigte
+            On-Chain-Transaktion kann mehrere Zahlungen bündeln. Der Verlauf zeigt Summen je
+            abgeschlossener Blockgruppe. Wegen schwankender Blockabstände variiert deren Dauer.
           </p>
         </section>
       </div>

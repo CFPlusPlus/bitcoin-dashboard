@@ -8,8 +8,8 @@ export async function fetchProviderJson<T>(
   rawLimit: number,
   normalizedLimit: number,
   fetcher: typeof fetch = fetch,
+  timeout = AbortSignal.timeout(8_000),
 ) {
-  const timeout = AbortSignal.timeout(8_000)
   const controller = new AbortController()
   const signal = AbortSignal.any([timeout, controller.signal])
   let status: number | undefined

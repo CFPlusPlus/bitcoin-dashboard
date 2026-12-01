@@ -397,18 +397,90 @@
   height: 100%;
   background: var(--data-secondary);
 }
-.network-unconnected {
+.activity-metrics {
+  grid-column: 1/-1;
+  border-top: 1px solid var(--border);
+  padding: 20px 28px;
+}
+.activity-metrics dl {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.activity-metrics dd:not(.analysis-meta) {
+  font: 600 clamp(1.25rem, 2vw, 1.7rem)/1.4 var(--font-technical);
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0;
+}
+.activity-metrics .analysis-meta {
+  margin: 0;
+}
+.activity-history {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  padding: 24px clamp(16px, 3vw, 32px);
+  margin-bottom: 28px;
+}
+.activity-history .market-history-head {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.activity-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  margin-top: auto;
-  padding-top: 22px;
+  flex-wrap: wrap;
+  margin-top: 12px;
 }
-.network-unconnected dd {
+.activity-empty {
+  display: grid;
+  place-items: center;
+  min-height: 12rem;
   color: var(--foreground-secondary);
-  font-size: var(--text-label);
 }
-.network-unconnected dd span {
-  margin-left: 8px;
+.activity-metrics details,
+.activity-history details {
+  margin: 12px 0;
+  color: var(--foreground-secondary);
+  font-size: var(--text-metadata);
+}
+.activity-history summary,
+.activity-metrics summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+.activity-metrics details[open] summary,
+.activity-history details[open] summary {
+  margin-bottom: 8px;
+}
+.activity-history table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.activity-history :is(th, td) {
+  padding: 6px 3px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.activity-history :is(th, td):last-child {
+  text-align: right;
+}
+@media (max-width: 45rem) {
+  .activity-metrics dl {
+    grid-template-columns: 1fr;
+  }
+  .activity-metrics {
+    padding: 18px 16px;
+  }
+  .activity-history table {
+    table-layout: fixed;
+  }
 }
 .analysis-lower {
   display: grid;
@@ -597,9 +669,6 @@
     border: 0;
     border-top: 1px solid var(--border);
     padding: 24px;
-  }
-  .network-unconnected {
-    grid-template-columns: 1fr 1fr;
   }
 }
 @media (max-width: 35rem) {
