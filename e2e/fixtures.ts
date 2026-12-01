@@ -1,3 +1,4 @@
+import { activityFixture, activityHistoryFixture } from '../src/test/activity-fixtures'
 import { test as base, expect } from '@playwright/test'
 import type { BitcoinResources } from '../shared/bitcoin'
 import { block, difficulty } from '../src/test/bitcoin-fixtures'
@@ -74,6 +75,15 @@ export const test = base.extend<{ browserDiagnostics: void; apiStatus: number }>
           errors.push(`Unexpected external request: ${url.origin}${url.pathname}`)
           await route.abort()
         } else if (url.pathname.startsWith('/api/')) {
+          if (['/api/bitcoin/activity', '/api/bitcoin/activity-history'].includes(url.pathname)) {
+            const now = await page.evaluate(() => Date.now())
+            await route.fulfill({
+              json: url.pathname.endsWith('history')
+                ? activityHistoryFixture(now)
+                : activityFixture(now),
+            })
+            return
+          }
           const period = url.searchParams.get('period')
           if (url.pathname === '/api/mining/history' && isHistoryPeriod(period)) {
             await route.fulfill({

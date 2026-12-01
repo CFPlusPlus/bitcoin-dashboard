@@ -51,6 +51,7 @@ async function fixture(page: Page) {
     const resource = new URL(route.request().url()).pathname
       .split('/')
       .at(-1) as keyof BitcoinResources
+    if (!Object.hasOwn(data, resource)) return route.fallback()
     state.requests.push(resource)
     const seconds = {
       height: '12',

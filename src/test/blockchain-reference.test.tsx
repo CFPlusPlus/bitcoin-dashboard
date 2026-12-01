@@ -1,3 +1,4 @@
+import { activityFixture, activityHistoryFixture } from './activity-fixtures'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -34,9 +35,16 @@ function setupPage(ui: ReactNode = <Blockchain />, failMempool = false) {
   clients.push(client)
   const fetcher = vi.fn((url: string) =>
     Promise.resolve(
-      failMempool && url.endsWith('mempool')
-        ? new Response('', { status: 403 })
-        : Response.json(envelope(resources[url.split('/').at(-1) as keyof BitcoinResources])),
+      url.endsWith('/activity')
+        ? Response.json(activityFixture(Date.now()))
+        : url.endsWith('/activity-history')
+          ? Response.json({
+              ...activityHistoryFixture(Date.now()),
+              data: { blocksPerPoint: 1008, points: [] },
+            })
+          : failMempool && url.endsWith('mempool')
+            ? new Response('', { status: 403 })
+            : Response.json(envelope(resources[url.split('/').at(-1) as keyof BitcoinResources])),
     ),
   )
   vi.stubGlobal('fetch', fetcher)
@@ -116,10 +124,10 @@ describe('histogram inspection', () => {
 })
 
 describe('Blockchain reference data and block selection', () => {
-  it('shares four resource requests and derives actual weight utilization', async () => {
+  it('shares six resource requests and derives actual weight utilization', async () => {
     const { fetcher } = setupPage()
     await screen.findByRole('button', { name: 'Block 900.000 auswählen' })
-    expect(fetcher).toHaveBeenCalledTimes(4)
+    expect(fetcher).toHaveBeenCalledTimes(6)
     expect(screen.getByRole('img', { name: /3.999.999 von maximal 4.000.000/ })).toBeInTheDocument()
     expect(screen.getByText('100 %')).toBeInTheDocument()
     expect(screen.getByText('3.999.999 WU')).toBeInTheDocument()
@@ -238,6 +246,7 @@ describe('Blockchain reference data and block selection', () => {
     )
     expect(screen.getByText('Mempool-Analyse wird geladen …')).toBeInTheDocument()
     expect(screen.queryByText(/· Abruf/)).not.toBeInTheDocument()
+    expect(document.querySelector('.blockchain-reference time')).not.toBeInTheDocument()
     expect(screen.getAllByText(/Daten werden geladen/)).toHaveLength(5)
   })
 })
