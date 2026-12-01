@@ -11,6 +11,8 @@
     "MINING_HASHRATE_ENABLED": "false",
     "MINING_HISTORY_ENABLED": "false",
     "MINING_POOLS_ENABLED": "false",
+    "BLOCKCHAIN_ACTIVITY_ENABLED": "false",
+    "BLOCKCHAIN_ACTIVITY_HISTORY_ENABLED": "false",
   },
   // Release each deployed environment separately after manual approval.
   // Pages vars are not inherited: retain every existing market flag here.
@@ -24,6 +26,8 @@
         "MINING_HASHRATE_ENABLED": "true",
         "MINING_HISTORY_ENABLED": "true",
         "MINING_POOLS_ENABLED": "true",
+        "BLOCKCHAIN_ACTIVITY_ENABLED": "false",
+        "BLOCKCHAIN_ACTIVITY_HISTORY_ENABLED": "false",
       },
     },
     "production": {
@@ -35,6 +39,8 @@
         "MINING_HASHRATE_ENABLED": "true",
         "MINING_HISTORY_ENABLED": "true",
         "MINING_POOLS_ENABLED": "true",
+        "BLOCKCHAIN_ACTIVITY_ENABLED": "false",
+        "BLOCKCHAIN_ACTIVITY_HISTORY_ENABLED": "false",
       },
     },
   },

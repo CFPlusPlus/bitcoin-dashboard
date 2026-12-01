@@ -181,7 +181,11 @@ describe('live Bitcoin UI', () => {
     vi.stubGlobal('fetch', fetcher)
     setup(<Blockchain />)
     await screen.findByText('1,5 sat/vB')
-    expect(fetcher).toHaveBeenCalledTimes(4)
+    expect(fetcher.mock.calls.map(([url]) => url).sort()).toEqual(
+      ['activity', 'activity-history', 'blocks', 'fees', 'height', 'mempool'].map(
+        (r) => '/api/bitcoin/' + r,
+      ),
+    )
     expect(screen.getByText('4')).toBeInTheDocument()
   })
   it('rejects HTML login responses and malformed envelopes', async () => {

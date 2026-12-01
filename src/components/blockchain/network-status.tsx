@@ -69,20 +69,6 @@ export function NetworkStatus({
           <p className="analysis-meta">Keine Blockdaten verfügbar.</p>
         )}
       </div>
-      <dl className="network-unconnected">
-        <div>
-          <dt>Ø Blockzeit</dt>
-          <dd>
-            — <span>nicht angebunden</span>
-          </dd>
-        </div>
-        <div>
-          <dt>Transaktionsdurchsatz</dt>
-          <dd>
-            — <span>nicht angebunden</span>
-          </dd>
-        </div>
-      </dl>
     </aside>
   )
 }
